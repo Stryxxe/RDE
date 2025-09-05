@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard App</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/react-router-dom@6/dist/umd/react-router-dom.development.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        
+        .App {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Navigation Styles */
+        .navigation {
+            background-color: #2c3e50;
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .nav-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .nav-menu {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-item {
+            margin-left: 1.5rem;
+        }
+        
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        .nav-link:hover {
+            background-color: #34495e;
+        }
+        
+        /* Dashboard Styles */
+        .dashboard {
+            padding: 2rem;
+            flex: 1;
+        }
+        
+        .dashboard-header {
+            margin-bottom: 2rem;
+        }
+        
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .card h3 {
+            margin-bottom: 1rem;
+            color: #2c3e50;
+        }
+        
+        /* Auth Styles */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .login-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        
+        /* View Styles */
+        .view-container {
+            padding: 2rem;
+        }
+        
+        .view-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        /* Unauthorized */
+        .unauthorized {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 50vh;
+            text-align: center;
+        }
+        
+        .unauthorized h1 {
+            font-size: 4rem;
+            color: #e74c3c;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, createContext, useContext } = React;
+        const { BrowserRouter, Routes, Route, Navigate, Link, useNavigate } = ReactRouterDOM;
+        
+        // Create Auth Context
+        const AuthContext = createContext();
+        
+        // Mock authentication service
+        const mockAuth = {
+            login: (credentials) => {
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        // Simple mock authentication
+                        if (credentials.username === 'admin' && credentials.password === 'password') {
+                            const user = { 
+                                id: 1, 
+                                username: 'admin', 
+                                role: 'Admin',
+                                name: 'Administrator'
+                            };
+                            localStorage.setItem('user', JSON.stringify(user));
+                            resolve({ success: true, user });
+                        } else if (credentials.username === 'user' && credentials.password === 'password') {
+                            const user = { 
+                                id: 2, 
+                                username: 'user', 
+                                role: 'Proponent',
+                                name: 'Regular User'
+                            };
+                            localStorage.setItem('user', JSON.stringify(user));
+                            resolve({ success: true, user });
+                        } else {
+                            resolve({ success: false, error: 'Invalid credentials' });
+                        }
+                    }, 500);
+                });
+            },
+            logout: () => {
+                localStorage.removeItem('user');
+            },
+            getCurrentUser: () => {
+                const user = localStorage.getItem('user');
+                return user ? JSON.parse(user) : null;
+            }
+        };
+        
+        // Auth Provider Component
+        const AuthProvider = ({ children }) => {
+            const [user, setUser] = useState(null);
+            const [loading, setLoading] = useState(true);
+            
+            useEffect(() => {
+                const currentUser = mockAuth.getCurrentUser();
+                setUser(currentUser);
+                setLoading(false);
+            }, []);
+            
+            const login = async (credentials) => {
+                const result = await mockAuth.login(credentials);
+                if (result.success) {
+                    setUser(result.user);
+                }
+                return result;
+            };
+            
+            const logout = () => {
+                mockAuth.logout();
+                setUser(null);
+            };
+            
+            const value = {
+                user,
+                login,
+                logout,
+                loading
+            };
+            
+            return (
+                <AuthContext.Provider value={value}>
+                    {!loading && children}
+                </AuthContext.Provider>
+            );
+        };
+        
+        // Use Auth Hook
+        const useAuth = () => {
+            return useContext(AuthContext);
+        };
+        
+        // Protected Route Component
+        const ProtectedRoute = ({ children, allowedRoles = [] }) => {
+            const auth = useAuth();
+            
+            if (!auth.user) {
+                return <Navigate to="/login" replace />;
+            }
+            
+            if (allowedRoles.length > 0 && !allowedRoles.includes(auth.user.role)) {
+                return <Navigate to="/unauthorized" replace />;
+            }
+            
+            return children;
+        };
+        
+        // Navigation Component
+        const Navigation = () => {
+            const auth = useAuth();
+            const navigate = useNavigate();
+            
+            const handleLogout = () => {
+                auth.logout();
+                navigate('/login');
+            };
+            
+            if (!auth.user) return null;
+            
+            return (
+                <nav className="navigation">
+                    <div className="nav-container">
+                        <div className="nav-brand">Dashboard App</div>
+                        <ul className="nav-menu">
+                            <li className="nav-item">
+                                <Link to="/" className="nav-link">Dashboard</Link>
+                            </li>
+                            <li className="nav-item">
+                                <Link to="/proponent" className="nav-link">Proponent</Link>
+                            </li>
+                            <li className="nav-item">
+                                <Link to="/admin" className="nav-link">Admin</Link>
+                            </li>
+                            <li className="nav-item">
+                                <button className="btn" onClick={handleLogout}>Logout</button>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+            );
+        };
+        
+        // Login Component
+        const Login = () => {
+            const [credentials, setCredentials] = useState({ username: '', password: '' });
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+            const auth = useAuth();
+            const navigate = useNavigate();
+            
+            useEffect(() => {
+                if (auth.user) {
+                    navigate('/');
+                }
+            }, [auth.user, navigate]);
+            
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+                setError('');
+                
+                const result = await auth.login(credentials);
+                
+                if (result.success) {
+                    navigate('/');
+                } else {
+                    setError(result.error);
+                }
+                
+                setLoading(false);
+            };
+            
+            const handleChange = (e) => {
+                setCredentials({
+                    ...credentials,
+                    [e.target.name]: e.target.value
+                });
+            };
+            
+            return (
+                <div className="auth-container">
+                    <form className="login-form" onSubmit={handleSubmit}>
+                        <h2>Login</h2>
+                        {error && <div style={{color: 'red', marginBottom: '1rem'}}>{error}</div>}
+                        <div className="form-group">
+                            <label>Username</label>
+                            <input 
+                                type="text" 
+                                name="username" 
+                                value={credentials.username} 
+                                onChange={handleChange} 
+                                required 
+                            />
+                        </div>
+                        <div className="form-group">
+                            <label>Password</label>
+                            <input 
+                                type="password" 
+                                name="password" 
+                                value={credentials.password} 
+                                onChange={handleChange} 
+                                required 
+                            />
+                        </div>
+                        <button type="submit" className="btn" disabled={loading}>
+                            {loading ? 'Logging in...' : 'Login'}
+                        </button>
+                        <p style={{marginTop: '1rem', fontSize: '0.9rem'}}>
+                            Try: admin/password or user/password
+                        </p>
+                    </form>
+                </div>
+            );
+        };
+        
+        // Dashboard Component (The one that was causing the 404)
+        const Dashboard = () => {
+            const auth = useAuth();
+            
+            return (
+                <div className="dashboard">
+                    <div className="dashboard-header">
+                        <h1>Welcome, {auth.user?.name}</h1>
+                        <p>Your role: {auth.user?.role}</p>
+                    </div>
+                    
+                    <div className="dashboard-cards">
+                        <div className="card">
+                            <h3>Recent Activity</h3>
+                            <p>You have 5 pending tasks that need your attention.</p>
+                        </div>
+                        <div className="card">
+                            <h3>Statistics</h3>
+                            <p>Your team has completed 75% of this month's goals.</p>
+                        </div>
+                        <div className="card">
+                            <h3>Notifications</h3>
+                            <p>You have 3 unread messages and 2 meeting invites.</p>
+                        </div>
+                        <div className="card">
+                            <h3>Quick Actions</h3>
+                            <p>Create new project, invite team members, or generate reports.</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        // View Components
+        const RDDView = () => (
+            <div className="view-container">
+                <div className="view-header">
+                    <h1>RDD View</h1>
+                    <p>This is the RDD department dashboard</p>
+                </div>
+                <div className="card">
+                    <h3>RDD Content</h3>
+                    <p>Only users with RDD role can see this content.</p>
+                </div>
+            </div>
+        );
+        
+        const CMView = () => (
+            <div className="view-container">
+                <div className="view-header">
+                    <h1>CM View</h1>
+                    <p>This is the CM department dashboard</p>
+                </div>
+                <div className="card">
+                    <h3>CM Content</h3>
+                    <p>Only users with CM role can see this content.</p>
+                </div>
+            </div>
+        );
+        
+        const ProponentView = () => (
+            <div className="view-container">
+                <div className="view-header">
+                    <h1>Proponent View</h1>
+                    <p>This is the Proponent dashboard</p>
+                </div>
+                <div className="card">
+                    <h3>Proponent Content</h3>
+                    <p>Only users with Proponent role can see this content.</p>
+                </div>
+            </div>
+        );
+        
+        const OPView = () => (
+            <div className="view-container">
+                <div className="view-header">
+                    <h1>OP View</h1>
+                    <p>This is the OP department dashboard</p>
+                </div>
+                <div className="card">
+                    <h3>OP Content</h3>
+                    <p>Only users with OP role can see this content.</p>
+                </div>
+            </div>
+        );
+        
+        const OSUURUView = () => (
+            <div className="view-container">
+                <div className="view-header">
+                    <h1>OSUURU View</h1>
+                    <p>This is the OSUURU department dashboard</p>
+                </div>
+                <div className="card">
+                    <h3>OSUURU Content</h3>
+                    <p>Only users with OSUURU role can see this content.</p>
+                </div>
+            </div>
+        );
+        
+        const AdminView = () => (
+            <div className="view-container">
+                <div className="view-header">
+                    <h1>Admin View</h1>
+                    <p>This is the Admin dashboard</p>
+                </div>
+                <div className="card">
+                    <h3>Admin Content</h3>
+                    <p>Only users with Admin role can see this content.</p>
+                </div>
+            </div>
+        );
+        
+        const ReviewerView = () => (
+            <div className="view-container">
+                <div className="view-header">
+                    <h1>Reviewer View</h1>
+                    <p>This is the Reviewer dashboard</p>
+                </div>
+                <div className="card">
+                    <h3>Reviewer Content</h3>
+                    <p>Only users with Reviewer role can see this content.</p>
+                </div>
+            </div>
+        );
+        
+        const Unauthorized = () => (
+            <div className="unauthorized">
+                <h1>403</h1>
+                <h2>Access Denied</h2>
+                <p>You don't have permission to access this page.</p>
+                <Link to="/" className="btn" style={{marginTop: '1rem'}}>Back to Dashboard</Link>
+            </div>
+        );
+        
+        // Protected Route Wrapper
+        const ProtectedRouteWrapper = ({ children, allowedRoles = [] }) => {
+            return (
+                <>
+                    <Navigation />
+                    {allowedRoles.length > 0 ? (
+                        <ProtectedRoute allowedRoles={allowedRoles}>
+                            {children}
+                        </ProtectedRoute>
+                    ) : (
+                        children
+                    )}
+                </>
+            );
+        };
+        
+        // Main App Component
+        const App = () => {
+            return (
+                <AuthProvider>
+                    <BrowserRouter>
+                        <div className="App">
+                            <Routes>
+                                <Route path="/login" element={<Login />} />
+                                <Route path="/unauthorized" element={<Unauthorized />} />
+                                
+                                {/* Dashboard Route */}
+                                <Route path="/" element={
+                                    <ProtectedRouteWrapper>
+                                        <Dashboard />
+                                    </ProtectedRouteWrapper>
+                                } />
+                                
+                                {/* Protected Routes with specific roles */}
+                                <Route path="/rdd" element={
+                                    <ProtectedRouteWrapper allowedRoles={['RDD']}>
+                                        <RDDView />
+                                    </ProtectedRouteWrapper>
+                                } />
+                                
+                                <Route path="/cm" element={
+                                    <ProtectedRouteWrapper allowedRoles={['CM']}>
+                                        <CMView />
+                                    </ProtectedRouteWrapper>
+                                } />
+                                
+                                <Route path="/proponent" element={
+                                    <ProtectedRouteWrapper allowedRoles={['Proponent']}>
+                                        <ProponentView />
+                                    </ProtectedRouteWrapper>
+                                } />
+                                
+                                <Route path="/op" element={
+                                    <ProtectedRouteWrapper allowedRoles={['OP']}>
+                                        <OPView />
+                                    </ProtectedRouteWrapper>
+                                } />
+                                
+                                <Route path="/OSUURU" element={
+                                    <ProtectedRouteWrapper allowedRoles={['OSUURU']}>
+                                        <OSUURUView />
+                                    </ProtectedRouteWrapper>
+                                } />
+                                
+                                <Route path="/admin" element={
+                                    <ProtectedRouteWrapper allowedRoles={['Admin']}>
+                                        <AdminView />
+                                    </ProtectedRouteWrapper>
+                                } />
+                                
+                                <Route path="/reviewer" element={
+                                    <ProtectedRouteWrapper allowedRoles={['Reviewer']}>
+                                        <ReviewerView />
+                                    </ProtectedRouteWrapper>
+                                } />
+                                
+                                {/* Catch-all route - redirect to dashboard */}
+                                <Route path="*" element={<Navigate to="/" replace />} />
+                            </Routes>
+                        </div>
+                    </BrowserRouter>
+                </AuthProvider>
+            );
+        };
+        
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

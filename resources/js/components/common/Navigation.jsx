@@ -1,10 +1,10 @@
 import React from 'react';
-import { Link, useHistory, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 
 const Navigation = () => {
   const { user, logout } = useAuth();
-  const history = useHistory();
+  const navigate = useNavigate();
   const location = useLocation();
 
   // Don't show navigation on login page or unauthorized page
@@ -14,10 +14,13 @@ const Navigation = () => {
 
   const handleLogout = async () => {
     await logout();
-    history.push('/login');
+    navigate('/login');
   };
 
-  if (!user) return null;
+  // Safe access to user role with optional chaining
+  const userRole = user?.role?.userRole;
+
+  if (!user || !userRole) return null;
 
   return (
     <nav className="navbar">
@@ -33,7 +36,7 @@ const Navigation = () => {
           Dashboard
         </Link>
         
-        {user.role.userRole === 'RDD' && (
+        {userRole === 'RDD' && (
           <Link 
             to="/rdd" 
             className={`nav-link ${location.pathname === '/rdd' ? 'active' : ''}`}
@@ -42,7 +45,7 @@ const Navigation = () => {
           </Link>
         )}
         
-        {user.role.userRole === 'CM' && (
+        {userRole === 'CM' && (
           <Link 
             to="/cm" 
             className={`nav-link ${location.pathname === '/cm' ? 'active' : ''}`}
@@ -51,7 +54,7 @@ const Navigation = () => {
           </Link>
         )}
         
-        {user.role.userRole === 'Proponent' && (
+        {userRole === 'Proponent' && (
           <Link 
             to="/proponent" 
             className={`nav-link ${location.pathname === '/proponent' ? 'active' : ''}`}
@@ -60,7 +63,7 @@ const Navigation = () => {
           </Link>
         )}
         
-        {user.role.userRole === 'OP' && (
+        {userRole === 'OP' && (
           <Link 
             to="/op" 
             className={`nav-link ${location.pathname === '/op' ? 'active' : ''}`}
@@ -69,7 +72,7 @@ const Navigation = () => {
           </Link>
         )}
         
-        {user.role.userRole === 'USUORU' && (
+        {userRole === 'USUORU' && (
           <Link 
             to="/usuoru" 
             className={`nav-link ${location.pathname === '/usuoru' ? 'active' : ''}`}
@@ -78,7 +81,7 @@ const Navigation = () => {
           </Link>
         )}
         
-        {user.role.userRole === 'Admin' && (
+        {userRole === 'Admin' && (
           <Link 
             to="/admin" 
             className={`nav-link ${location.pathname === '/admin' ? 'active' : ''}`}
@@ -87,7 +90,7 @@ const Navigation = () => {
           </Link>
         )}
         
-        {user.role.userRole === 'Reviewer' && (
+        {userRole === 'Reviewer' && (
           <Link 
             to="/reviewer" 
             className={`nav-link ${location.pathname === '/reviewer' ? 'active' : ''}`}
@@ -99,7 +102,7 @@ const Navigation = () => {
         <div className="user-section">
           <span className="user-info">
             {user.firstName} {user.lastName} 
-            <span className="user-role">({user.role.userRole})</span>
+            <span className="user-role">({userRole})</span>
           </span>
           <button onClick={handleLogout} className="logout-btn">
             Logout

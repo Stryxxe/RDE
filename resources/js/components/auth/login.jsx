@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom'; // Changed from useHistory
 import { useAuth } from '../../contexts/AuthContext';
-import bg from './path-to-your-bg-image.jpg'; // Update with correct path
-import logo from './path-to-your-logo.png'; // Update with correct path
-import google from './path-to-your-google-icon.png'; // Update with correct path
+import bg from '../../assets/bg.png'; // Update with correct path
+import logo from '../../assets/logo.png'; // Update with correct path
+import google from '../../assets/google.png'; // Update with correct path
 
 const Login = () => {
   const [credentials, setCredentials] = useState({
@@ -14,7 +14,7 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   
   const { login } = useAuth();
-  const history = useHistory();
+  const navigate = useNavigate(); // Changed from useHistory
 
   const handleChange = (e) => {
     setCredentials({
@@ -31,7 +31,7 @@ const Login = () => {
     const result = await login(credentials);
     
     if (result.success) {
-      history.push('/');
+      navigate('/'); // Changed from history.push('/')
     } else {
       setError(result.message);
     }

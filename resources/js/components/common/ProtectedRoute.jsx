@@ -1,8 +1,8 @@
 import React from 'react';
-import { Route, Redirect } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 
-const ProtectedRoute = ({ component: Component, allowedRoles, ...rest }) => {
+const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user, isLoading } = useAuth();
 
   if (isLoading) {
@@ -13,22 +13,15 @@ const ProtectedRoute = ({ component: Component, allowedRoles, ...rest }) => {
     );
   }
 
-  return (
-    <Route
-      {...rest}
-      render={(props) => {
-        if (!user) {
-          return <Redirect to="/login" />;
-        }
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
 
-        if (!allowedRoles.includes(user.role.userRole)) {
-          return <Redirect to="/unauthorized" />;
-        }
+  if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(user.role.userRole)) {
+    return <Navigate to="/unauthorized" replace />;
+  }
 
-        return <Component {...props} />;
-      }}
-    />
-  );
+  return children;
 };
 
 export default ProtectedRoute;

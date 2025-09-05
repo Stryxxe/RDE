@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\Role;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,9 +16,23 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        User::table('users')->insert([
+            ['firstName' => 'RDD'],
+            ['lastName' => 'CM'],
+            ['email' => 'Proponent'],
+            ['password' => 'OP'],
+            ['departmentID' => 'USUORU'],
+            ['userRolesID' => 'Admin'],
+
+        ]);
+        Role::table('user_roles')->insert([
+            ['userRole' => 'RDD'],
+            ['userRole' => 'CM'],
+            ['userRole' => 'Proponent'],
+            ['userRole' => 'OP'],
+            ['userRole' => 'USUORU'],
+            ['userRole' => 'Admin'],
+            ['userRole' => 'Reviewer'],
         ]);
     }
 }
